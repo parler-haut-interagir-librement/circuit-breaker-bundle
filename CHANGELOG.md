@@ -1,8 +1,22 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/circuit-breaker-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.2.1-alpha - 2026-12-08
+
+### Changed
+
+- The development requirements ask for the latest minor of each dependency (`symfony/http-client-contracts` 3.8).
+
+### Security
+
+- The message of `CircuitOpen` shows the URL of the request not sent by its origin alone, `/…` standing for its user
+  information, path, query and fragment, where it showed the URL whole; a URL relative to the client's `base_uri` is
+  `…`, the circuit naming the service.
 
 ## 0.2.0-alpha - 2026-11-20
 

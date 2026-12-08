@@ -17,11 +17,11 @@ use Phil\CircuitBreakerBundle\Infrastructure\Cache\CacheCircuitStateStore;
 use Phil\CircuitBreakerBundle\Infrastructure\HttpClient\CircuitBreakingHttpClient;
 use Phil\CircuitBreakerBundle\Infrastructure\HttpClient\Exception\CircuitOpen;
 use Phil\CircuitBreakerBundle\Infrastructure\Profiler\CircuitBreakerDataCollector;
-use Phil\CircuitBreakerBundle\Tests\Unit\Fixture\FrozenClock;
 use Phil\CircuitBreakerBundle\Tests\Unit\Fixture\SwitchableOverride;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -36,7 +36,7 @@ final class CircuitIntegrationsTest extends TestCase
 {
     private ArrayAdapter $pool;
 
-    private FrozenClock $clock;
+    private MockClock $clock;
 
     private SwitchableOverride $override;
 
@@ -44,7 +44,7 @@ final class CircuitIntegrationsTest extends TestCase
     protected function setUp(): void
     {
         $this->pool = new ArrayAdapter();
-        $this->clock = new FrozenClock();
+        $this->clock = new MockClock('2026-01-01T00:00:00+00:00');
         $this->override = new SwitchableOverride();
     }
 
@@ -117,12 +117,12 @@ final class CircuitIntegrationsTest extends TestCase
             $client->request('POST', 'https://pay.example.com/e');
             self::fail('A request went through an open circuit.');
         } catch (CircuitOpen $circuitOpen) {
-            self::assertSame('The circuit "http.payments" is open: POST https://pay.example.com/e was not sent.', $circuitOpen->getMessage());
+            self::assertSame('The circuit "http.payments" is open: POST https://pay.example.com/… was not sent.', $circuitOpen->getMessage());
             self::assertInstanceOf(TransportExceptionInterface::class, $circuitOpen);
         }
 
         self::assertSame(4, $sent);
-        $this->clock->advance(30);
+        $this->clock->sleep(30);
         self::assertSame(200, $client->request('GET', 'https://pay.example.com/f')->getStatusCode());
         self::assertSame(CircuitState::Closed, $breakers->get(CircuitKey::of('http.payments'))->state());
     }
@@ -130,6 +130,26 @@ final class CircuitIntegrationsTest extends TestCase
     /**
      * The transport's `total_time` is the duration of each request: two answers slower than 500 ms open the circuit.
      */
+    public function testAnOpenCircuitShowsTheUrlByItsOrigin(): void
+    {
+        foreach ([
+            'https://pay.example.com' => 'https://pay.example.com',
+            'https://pay.example.com/' => 'https://pay.example.com/',
+            'https://pay.example.com:8443/' => 'https://pay.example.com:8443/',
+            'https://pay.example.com/customers/ada@example.com' => 'https://pay.example.com/…',
+            'https://pay.example.com?token=t0k3n' => 'https://pay.example.com/…',
+            'https://pay.example.com#t0k3n' => 'https://pay.example.com/…',
+            'https://ada:p@ss@pay.example.com' => 'https://pay.example.com/…',
+            'https://@pay.example.com' => 'https://pay.example.com',
+            'https://pay.example.com\\t0k3n' => 'https://pay.example.com/…',
+            "HTTPS://Pay.exa\r\nmple.com\x7F" => 'HTTPS://Pay.example.com',
+            '/v1/charges?token=t0k3n' => '…',
+            'https://'.str_repeat('a', 92).'.com/' => 'https://'.str_repeat('a', 92),
+        ] as $url => $shown) {
+            self::assertSame(\sprintf('The circuit "http.payments" is open: GET %s was not sent.', $shown), CircuitOpen::for('http.payments', 'GET', $url)->getMessage());
+        }
+    }
+
     public function testAClientMeasuresEachRequestAndCountsTheSlowOnes(): void
     {
         $answers = [new MockResponse('ok', ['total_time' => 0.5]), new MockResponse('ok', ['total_time' => 0.501]), new MockResponse('ok', ['total_time' => 2])];
@@ -254,7 +274,7 @@ final class CircuitIntegrationsTest extends TestCase
         self::assertSame(1, $collector->trippedCount());
         self::assertSame(['phil_circuit_breaker', '@PhilCircuitBreaker/profiler/collector.html.twig'], [$collector->getName(), CircuitBreakerDataCollector::TEMPLATE]);
 
-        $this->clock->advance(30);
+        $this->clock->sleep(30);
         $collector->collect(new Request(), new Response());
         self::assertSame(['http.payments' => 'half_open', 'http.search' => 'closed'], $collector->circuits());
         self::assertSame(1, $collector->trippedCount(), 'a half-open circuit is not closed');
