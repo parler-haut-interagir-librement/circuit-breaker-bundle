@@ -6,6 +6,24 @@ All notable changes to `phil/circuit-breaker-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.0-alpha - 2026-12-11
+
+### Added
+
+- The breakers dispatch the changes of their circuits through the `event_dispatcher` service, when there is one.
+- `CircuitTransitionLogger`: one line of log per change, on the `circuit_breaker` channel, a warning when a circuit
+  opens and a notice when it turns half-open or closes.
+- `CircuitsHealthCheck`, for `phil/monitoring-bundle`: degraded while a circuit is open or half-open, naming them, so
+  that a fallback that runs for days is seen and alerted on. `integrations.monitoring` says `auto`, the default, `on`
+  or `off`.
+
+### Changed
+
+- `phil/circuit-breaker-bundle` requires `psr/event-dispatcher` and `psr/log`.
+- The alias of the `main` branch is `0.3.x-dev`, the minor version these changes open, so that the packages that
+  require 0.3 install beside the main branch.
+- Requires `phil/circuit-breaker` 0.2, whose `CircuitBreaker` dispatches the changes of its circuits.
+
 ## 0.2.1-alpha - 2026-12-08
 
 ### Changed
