@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a59401311ae20c1947a08f8356e2be73c55ffa8ca08610a260a1477eaa9b7ed7 -->
+<!-- phil-dev source-sha256=37893ae858dc9d33ddf2b982ab824f7332257fa623b0c3ba86696a8e109e0dc0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/circuit-breaker-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.2-alpha - 2026-12-18
+
+### Sécurité
+
+- Refuse `symfony/http-client` avant la 8.2.2 quand il est installé : le paquet s'en sert à l'exécution quand
+  l'application l'a, et les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les versions
+  antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/http-client` `CVE-2026-151740` (élevé),
+  `CVE-2026-149624`, `CVE-2026-149625`, `CVE-2026-149634`, `CVE-2026-149651`, `CVE-2026-149652`, `CVE-2026-151737`,
+  `CVE-2026-151741` et `CVE-2026-149626`.
+- Exige `phil/rate-limit` 0.1.3-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.3.1-alpha - 2026-12-16
 
