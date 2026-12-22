@@ -6,6 +6,19 @@ All notable changes to `phil/circuit-breaker-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.3-alpha - 2026-12-22
+
+### Changed
+
+- The development requirements take `phil/monitoring-bundle` 0.5, the minor version published on 2026-12-18, and no
+  earlier one.
+
+### Security
+
+- Refuses `twig/twig` before 3.32.1 when installed: the security release of Twig of 2026-12-21 fixes the advisories on
+  the earlier versions, which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`,
+  `CVE-2026-156285` and `CVE-2026-156286`.
+
 ## 0.3.2-alpha - 2026-12-18
 
 ### Security

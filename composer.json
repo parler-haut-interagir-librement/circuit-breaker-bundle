@@ -31,7 +31,7 @@
         "symfony/http-kernel": "^8.2.2"
     },
     "require-dev": {
-        "phil/monitoring-bundle": "^0.3@dev || ^0.4@dev",
+        "phil/monitoring-bundle": "^0.5@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "symfony/cache": "^8.2.2",
@@ -41,7 +41,8 @@
         "symfony/http-client-contracts": "^3.8"
     },
     "conflict": {
-        "symfony/http-client": "<8.2.2"
+        "symfony/http-client": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "phil/monitoring-bundle": "For the health check of the circuits",
